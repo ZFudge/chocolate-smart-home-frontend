@@ -1,10 +1,4 @@
 import { DeviceObject } from '@/interfaces';
-import {
-  notifyTagCreated,
-  notifyTagCreateFailed,
-  notifyTagsSaved,
-  notifyTagsSaveFailed,
-} from './notifications';
 
 export const boolToOnOff = (b: boolean) => (b ? 'ON' : 'OFF');
 
@@ -26,24 +20,6 @@ export const getTextInputStyles = (color: string) => ({
   },
 });
 
-export const createNewTag = async (tagName: string) => {
-  const response = await fetch('/api/tags/', {
-    method: 'POST',
-    body: JSON.stringify({ name: tagName }),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-  if (!response.ok) {
-    console.error(response.statusText); // eslint-disable-line no-console
-    notifyTagCreateFailed(tagName);
-    throw new Error(response.statusText);
-  }
-  const tagData = await response.json();
-  notifyTagCreated(tagName);
-  return tagData;
-};
-
 export const getLastSeenDate = (last_seen: string | null) => {
   if (last_seen === null) {
     return 'Never';
@@ -59,21 +35,4 @@ export const getLastSeenDate = (last_seen: string | null) => {
     return `Yesterday at ${lastSeenTime}`;
   }
   return `${daysAgo} days ago at ${lastSeenTime}`;
-};
-
-export const updateDeviceTags = async (device: DeviceObject, tags: number[]) => {
-  const response = await fetch(`/api/devices/`, {
-    method: 'PATCH',
-    body: JSON.stringify({ mqtt_id: device.mqtt_id, tags }),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-  if (!response.ok) {
-    console.error(response.statusText); // eslint-disable-line no-console
-    notifyTagsSaveFailed(device);
-    throw new Error(response.statusText);
-  }
-  notifyTagsSaved(device);
-  return response.json();
 };

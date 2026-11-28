@@ -1,3 +1,11 @@
+import { DeviceObject, DeviceObjectType } from '@/interfaces';
+import {
+  notifyTagCreated,
+  notifyTagCreateFailed,
+  notifyTagsSaved,
+  notifyTagsSaveFailed,
+} from './notifications';
+
 export type PostValue = number | boolean | string | string[];
 
 export interface PostData {
@@ -22,3 +30,53 @@ export const postDeviceUpdate = async (data: PostData) =>
     const data = await resp.json();
     return data;
   });
+
+export const createNewTag = async (tagName: string) => {
+  const response = await fetch('/api/tags/', {
+    method: 'POST',
+    body: JSON.stringify({ name: tagName }),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  if (!response.ok) {
+    console.error(response.statusText); // eslint-disable-line no-console
+    notifyTagCreateFailed(tagName);
+    throw new Error(response.statusText);
+  }
+  const tagData = await response.json();
+  notifyTagCreated(tagName);
+  return tagData;
+};
+
+export const updateDeviceTags = async (device: DeviceObject, tags: number[]) => {
+  const response = await fetch(`/api/devices/`, {
+    method: 'PATCH',
+    body: JSON.stringify({ mqtt_id: device.mqtt_id, tags }),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  if (!response.ok) {
+    console.error(response.statusText); // eslint-disable-line no-console
+    notifyTagsSaveFailed(device);
+    throw new Error(response.statusText);
+  }
+  notifyTagsSaved(device);
+  return response.json();
+};
+
+export const getAllDevicesDataFromAPI = async () => {
+  const response = await fetch('/api/devices/');
+  if (!response.ok) {
+    console.error(response.statusText); // eslint-disable-line no-console
+    return;
+  }
+  const data = await response.json();
+  data.forEach((device: DeviceObjectType) => (device.fetchedFromDb = true));
+  return data;
+};
+
+export const getAllDevicesDataFromAPIWithCallback = async (
+  callback: (newDevice: DeviceObjectType | DeviceObjectType[]) => void
+) => callback(await getAllDevicesDataFromAPI());
