@@ -4,7 +4,7 @@ import { Button, Divider, Flex, rem, Slider, Text } from '@mantine/core';
 import { useField } from '@mantine/form';
 import { ICON_SIZE } from '@/constants';
 import { IndexableObj } from '@/interfaces';
-import { PostData, postUpdate } from '@/lib/api';
+import { PostData, postDeviceUpdate } from '@/lib/api';
 import { getDividerColor } from '@/lib/utils';
 import { useAppStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
@@ -37,7 +37,7 @@ const SliderFormMulti = ({
       : devices[0][name.toLowerCase() as keyof NeoPixelObject],
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const data = {
       name: name.toLowerCase(),
       value: field.getValue(),
@@ -47,7 +47,7 @@ const SliderFormMulti = ({
     if (wsOnline) {
       websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      await postDeviceUpdate(data);
     }
     close();
     setIsLoading(true);

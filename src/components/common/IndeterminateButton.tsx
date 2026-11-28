@@ -2,8 +2,8 @@ import { useContext, useEffect, useState } from 'react';
 import { Loader, Slider } from '@mantine/core';
 import appClasses from '@/App.module.css';
 import { ICON_SIZE } from '@/constants';
-import { PostData, postUpdate } from '@/lib/api';
-import { useAppStore } from '@/stores';
+import { PostData, postDeviceUpdate } from '@/lib/api';
+import { useAppStore, useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 
 const IndeterminateButton = ({
@@ -20,12 +20,13 @@ const IndeterminateButton = ({
   deviceTypeName: string;
 }) => {
   const { websocket, online: wsOnline } = useContext(WebSocketContext);
+  const { addDeviceData } = useDevicesStore();
   const { color } = useAppStore();
 
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => setIsLoading(false), []);
 
-  const handleChange = (value: number) => {
+  const handleChange = async (value: number) => {
     if (value === 0.5 || isLoading) {
       return;
     }
@@ -38,7 +39,10 @@ const IndeterminateButton = ({
     if (wsOnline) {
       websocket?.current?.send(JSON.stringify(sendData));
     } else {
-      postUpdate(sendData);
+      const respData = await postDeviceUpdate(sendData);
+      if (respData) {
+        addDeviceData(respData);
+      }
     }
     setIsLoading(true);
   };

@@ -4,7 +4,7 @@ import { Button, Divider, Flex, rem, Slider, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { ICON_SIZE } from '@/constants';
 import { IndexableObj } from '@/interfaces';
-import { postUpdate } from '@/lib/api';
+import { postDeviceUpdate } from '@/lib/api';
 import { getDividerColor } from '@/lib/utils';
 import { useAppStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
@@ -30,7 +30,7 @@ const SliderForm = ({ device, name, Icon, close, setIsLoading, initialValue }: S
     },
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const data = {
       name: name.toLowerCase(),
       value: field.getValues()[name.toLowerCase()],
@@ -40,7 +40,7 @@ const SliderForm = ({ device, name, Icon, close, setIsLoading, initialValue }: S
     if (wsOnline) {
       websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      await postDeviceUpdate(data);
     }
     close();
     setIsLoading(true);

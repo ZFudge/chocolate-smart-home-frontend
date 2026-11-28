@@ -7,6 +7,18 @@ export interface PostData {
   value: PostValue;
 }
 
-export const postUpdate = (data: PostData) => {
-  console.log('apiHandler', data); // eslint-disable-line no-console
-};
+export const postDeviceUpdate = async (data: PostData) =>
+  fetch('/api/devices/', {
+    method: 'POST',
+    body: JSON.stringify(data),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  }).then(async (resp) => {
+    if (!resp.ok) {
+      console.error(resp.statusText); // eslint-disable-line no-console
+      return [];
+    }
+    const data = await resp.json();
+    return data;
+  });

@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { Button, Flex, FocusTrap, Modal } from '@mantine/core';
-import { postUpdate } from '@/lib/api';
+import { postDeviceUpdate } from '@/lib/api';
 import { useAppStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 import { NeoPixelObject, PaletteFormValuesType } from '../interfaces';
@@ -29,7 +29,7 @@ const PaletteModalMultiple = () => {
     ),
   });
 
-  const handleSubmit = (values: typeof form.values) => {
+  const handleSubmit = async (values: typeof form.values) => {
     const data = {
       mqtt_id: devices.map(({ mqtt_id }) => mqtt_id),
       name: 'palette',
@@ -39,7 +39,7 @@ const PaletteModalMultiple = () => {
     if (wsOnline) {
       websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      await postDeviceUpdate(data);
     }
     setSelectedPaletteDevices(null);
   };

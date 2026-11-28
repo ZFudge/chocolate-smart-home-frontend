@@ -2,8 +2,9 @@ import { useContext, useEffect, useState } from 'react';
 import { ActionIcon, Tooltip } from '@mantine/core';
 import classes from '@/App.module.css';
 import { ICON_SIZE, OFF_COLOR, ON_COLOR } from '@/constants';
-import { IndexableObj } from '@/interfaces';
-import { PostData, postUpdate } from '@/lib/api';
+import { IndexableObj, type DeviceObjectType } from '@/interfaces';
+import { PostData, postDeviceUpdate } from '@/lib/api';
+import { useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 
 interface ToggleButtonProps {
@@ -16,6 +17,7 @@ interface ToggleButtonProps {
 
 const ToggleButton = ({ device, indexableObject, Icon, label, settingName }: ToggleButtonProps) => {
   const { websocket, online: wsOnline } = useContext(WebSocketContext);
+  const { addDeviceData } = useDevicesStore();
   const [loading, setLoading] = useState(false);
 
   const getValue = () =>
@@ -24,7 +26,7 @@ const ToggleButton = ({ device, indexableObject, Icon, label, settingName }: Tog
       : device[settingName.toLowerCase()];
   useEffect(() => setLoading(false), [getValue()]);
 
-  const handleToggle = (resendCurrentValue = false) => {
+  const handleToggle = async (resendCurrentValue = false) => {
     setLoading(true);
     const data = {
       device_type_name: device.device_type_name,
@@ -35,7 +37,10 @@ const ToggleButton = ({ device, indexableObject, Icon, label, settingName }: Tog
     if (wsOnline) {
       websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      const respData = await postDeviceUpdate(data);
+      if (respData) {
+        addDeviceData([respData as DeviceObjectType]);
+      }
     }
   };
 

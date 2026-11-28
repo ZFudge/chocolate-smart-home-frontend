@@ -9,6 +9,8 @@ vi.mock('@/components/devices/NeoPixels/PaletteModal/presets/utils', () => ({
   getPresets: vi.fn(),
 }));
 
+const mockFetch = vi.fn().mockResolvedValue(new Object({ ok: true, json: () => null }));
+
 describe('NPTable component', () => {
   beforeEach(() => {
     useDevicesStore.setState({
@@ -18,8 +20,13 @@ describe('NPTable component', () => {
       neoPixelDevices: neoPixelsMockData,
       selectedDevices: [],
     });
+    vi.stubGlobal('fetch', mockFetch);
   });
-  afterEach(vi.clearAllMocks);
+  afterEach(() => {
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
 
   it('should add/remove rows from selection when clicked', async () => {
     const { getByTestId } = render(<NPTable />);
@@ -59,14 +66,14 @@ describe('NPTable component', () => {
     ).toBe(false);
   });
 
-  it('should call api.postUpdate when power button clicked', async () => {
+  it('should call api.postDeviceUpdate when power button clicked', async () => {
     const { getByTestId } = render(<NPTable />);
     const powerButton: HTMLElement = getByTestId('1-on-toggle-button');
     const apiModule = await import('@/lib/api');
     act(() => fireEvent.mouseDown(powerButton));
     act(() => fireEvent.mouseUp(powerButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: false,
@@ -83,14 +90,14 @@ describe('NPTable component', () => {
     expect(paletteModal).toBeTruthy();
   });
 
-  it('should call api.postUpdate when twinkle button clicked', async () => {
+  it('should call api.postDeviceUpdate when twinkle button clicked', async () => {
     const { getByTestId } = render(<NPTable />);
     const twinkleButton: HTMLElement = getByTestId('1-twinkle-toggle-button');
     const apiModule = await import('@/lib/api');
     act(() => fireEvent.mouseDown(twinkleButton));
     act(() => fireEvent.mouseUp(twinkleButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: false,
@@ -98,14 +105,14 @@ describe('NPTable component', () => {
     });
   });
 
-  it('should call api.postUpdate when transform button clicked', async () => {
+  it('should call api.postDeviceUpdate when transform button clicked', async () => {
     const { getByTestId } = render(<NPTable />);
     const transformButton: HTMLElement = getByTestId('1-transform-toggle-button');
     const apiModule = await import('@/lib/api');
     act(() => fireEvent.mouseDown(transformButton));
     act(() => fireEvent.mouseUp(transformButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: false,
@@ -124,8 +131,8 @@ describe('NPTable component', () => {
     await userEvent.keyboard('[ArrowUp]');
     await userEvent.keyboard('[ArrowUp]');
     act(() => fireEvent.click(submitButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: 7,
@@ -144,8 +151,8 @@ describe('NPTable component', () => {
     await userEvent.keyboard('[ArrowUp]');
     await userEvent.keyboard('[ArrowUp]');
     act(() => fireEvent.click(submitButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: 129,

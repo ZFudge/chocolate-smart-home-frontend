@@ -11,6 +11,7 @@ vi.mock('@/components/devices/NeoPixels/PaletteModal/presets/utils', () => ({
   getPresets: vi.fn(),
 }));
 
+const mockFetch = vi.fn().mockResolvedValue(new Object({ ok: true, json: () => null }));
 const device: NeoPixelObject = neoPixelsMockData[1];
 
 describe('Palette Modal component', () => {
@@ -22,8 +23,13 @@ describe('Palette Modal component', () => {
       neoPixelDevices: neoPixelsMockData,
       selectedPaletteDevices: 1,
     });
+    vi.stubGlobal('fetch', mockFetch);
   });
-  afterEach(vi.clearAllMocks);
+  afterEach(() => {
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
 
   it('should handle submit button click', async () => {
     const { getByTestId } = render(<PaletteModal />);
@@ -32,8 +38,8 @@ describe('Palette Modal component', () => {
     act(() => {
       fireEvent.click(submitButton);
     });
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: device.mqtt_id,
       value: device.plugin.palette,
       name: 'palette',
@@ -52,8 +58,8 @@ describe('Palette Modal component', () => {
     });
     expect((firstColorInput as HTMLInputElement).value).toBe('#332211');
     const expectedPaletteValue: string[] = ['#332211'].concat(device.plugin.palette.slice(1));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: device.mqtt_id,
       value: expectedPaletteValue,
       name: 'palette',
@@ -72,8 +78,8 @@ describe('Palette Modal component', () => {
       fireEvent.click(resetButton);
       fireEvent.click(submitButton);
     });
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: device.mqtt_id,
       value: device.plugin.palette,
       name: 'palette',
