@@ -4,9 +4,12 @@ import { Button, Divider, Flex, rem, Slider, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { ICON_SIZE } from '@/constants';
 import { IndexableObj } from '@/interfaces';
-import { postDeviceUpdate } from '@/lib/api';
+import {
+  delayedGetSingleDeviceWithPluginDataFromAPIWithCallback,
+  postDeviceUpdate,
+} from '@/lib/api';
 import { getDividerColor } from '@/lib/utils';
-import { useAppStore } from '@/stores';
+import { useAppStore, useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 import { NEO_PIXEL } from '../constants';
 
@@ -21,6 +24,7 @@ interface SliderFormProps {
 
 const SliderForm = ({ device, name, Icon, close, setIsLoading, initialValue }: SliderFormProps) => {
   const { color } = useAppStore();
+  const { addDeviceData } = useDevicesStore();
   const { websocket, online: wsOnline } = useContext(WebSocketContext);
 
   const field = useForm({
@@ -41,6 +45,7 @@ const SliderForm = ({ device, name, Icon, close, setIsLoading, initialValue }: S
       websocket?.current?.send(JSON.stringify(data));
     } else {
       await postDeviceUpdate(data);
+      delayedGetSingleDeviceWithPluginDataFromAPIWithCallback(device.mqtt_id, addDeviceData);
     }
     close();
     setIsLoading(true);

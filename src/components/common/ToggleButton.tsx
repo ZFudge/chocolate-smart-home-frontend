@@ -3,7 +3,11 @@ import { ActionIcon, Tooltip } from '@mantine/core';
 import classes from '@/App.module.css';
 import { ICON_SIZE, OFF_COLOR, ON_COLOR } from '@/constants';
 import { IndexableObj, type DeviceObjectType } from '@/interfaces';
-import { PostData, postDeviceUpdate } from '@/lib/api';
+import {
+  delayedGetSingleDeviceWithPluginDataFromAPIWithCallback,
+  PostData,
+  postDeviceUpdate,
+} from '@/lib/api';
 import { useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 
@@ -40,6 +44,8 @@ const ToggleButton = ({ device, indexableObject, Icon, label, settingName }: Tog
       const respData = await postDeviceUpdate(data);
       if (respData) {
         addDeviceData([respData as DeviceObjectType]);
+      } else {
+        delayedGetSingleDeviceWithPluginDataFromAPIWithCallback(device.mqtt_id, addDeviceData);
       }
     }
   };

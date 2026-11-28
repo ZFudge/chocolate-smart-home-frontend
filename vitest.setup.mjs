@@ -5,6 +5,13 @@ const { getComputedStyle } = window;
 window.getComputedStyle = (elt) => getComputedStyle(elt);
 window.HTMLElement.prototype.scrollIntoView = () => {};
 
+global.fetch = vi.fn(() =>
+  Promise.resolve({
+    json: () => Promise.resolve(null),
+    ok: true,
+  })
+);
+
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({

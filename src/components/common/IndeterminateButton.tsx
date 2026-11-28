@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { Loader, Slider } from '@mantine/core';
 import appClasses from '@/App.module.css';
 import { ICON_SIZE } from '@/constants';
-import { PostData, postDeviceUpdate } from '@/lib/api';
+import { delayedGetAllDevicesDataFromAPIWithCallback, PostData, postDeviceUpdate } from '@/lib/api';
 import { useAppStore, useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 
@@ -42,6 +42,8 @@ const IndeterminateButton = ({
       const respData = await postDeviceUpdate(sendData);
       if (respData) {
         addDeviceData(respData);
+      } else {
+        delayedGetAllDevicesDataFromAPIWithCallback(addDeviceData);
       }
     }
     setIsLoading(true);

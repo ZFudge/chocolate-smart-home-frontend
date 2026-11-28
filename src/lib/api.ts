@@ -80,3 +80,29 @@ export const getAllDevicesDataFromAPI = async () => {
 export const getAllDevicesDataFromAPIWithCallback = async (
   callback: (newDevice: DeviceObjectType | DeviceObjectType[]) => void
 ) => callback(await getAllDevicesDataFromAPI());
+
+export const delayedGetAllDevicesDataFromAPIWithCallback = (
+  callback: (newDevice: DeviceObjectType | DeviceObjectType[]) => void
+) => setTimeout(async () => await getAllDevicesDataFromAPIWithCallback(callback), 4000);
+
+export const getSingleDeviceWithPluginDataFromAPI = async (mqttId: number) => {
+  const response = await fetch(`/api/devices/with_plugin_data/${mqttId}`);
+  if (!response.ok) {
+    console.error(response.statusText); // eslint-disable-line no-console
+    return;
+  }
+  const data = await response.json();
+  (data || []).forEach((device: DeviceObjectType) => (device.fetchedFromDb = true));
+  return data;
+};
+
+export const delayedGetSingleDeviceWithPluginDataFromAPIWithCallback = (
+  mqttId: number,
+  callback: (newDevice: DeviceObjectType | DeviceObjectType[]) => void
+) =>
+  setTimeout(async () => {
+    const data = await getSingleDeviceWithPluginDataFromAPI(mqttId);
+    if (data) {
+      callback(data);
+    }
+  }, 4000);

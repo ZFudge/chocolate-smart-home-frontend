@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Button, Flex, FocusTrap, Modal } from '@mantine/core';
-import { postDeviceUpdate } from '@/lib/api';
-import { useAppStore } from '@/stores';
+import { delayedGetAllDevicesDataFromAPIWithCallback, postDeviceUpdate } from '@/lib/api';
+import { useAppStore, useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 import { NeoPixelObject, PaletteFormValuesType } from '../interfaces';
 import useNeoPixelStore from '../useNeoPixelStore';
@@ -14,6 +14,7 @@ import SavePalette from './SavePalette';
 const PaletteModalMultiple = () => {
   const { websocket, online: wsOnline } = useContext(WebSocketContext);
   const { color } = useAppStore();
+  const { addDeviceData } = useDevicesStore();
   const { selectedPaletteDevices, neoPixelDevices, setSelectedPaletteDevices } = useNeoPixelStore();
   const devices = (selectedPaletteDevices as number[]).map(
     (mqtt_id) => neoPixelDevices[mqtt_id] as NeoPixelObject
@@ -40,6 +41,7 @@ const PaletteModalMultiple = () => {
       websocket?.current?.send(JSON.stringify(data));
     } else {
       await postDeviceUpdate(data);
+      delayedGetAllDevicesDataFromAPIWithCallback(addDeviceData);
     }
     setSelectedPaletteDevices(null);
   };

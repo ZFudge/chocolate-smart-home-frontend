@@ -19,7 +19,8 @@ import { useField } from '@mantine/form';
 import { ColoredPill } from '@/components/common';
 import { ICON_SIZE, MIN_TAG_LENGTH } from '@/constants';
 import { DeviceObject } from '@/interfaces';
-import { createNewTag, getBorderColor, getDividerColor, updateDeviceTags } from '@/lib/utils';
+import { createNewTag, updateDeviceTags } from '@/lib/api';
+import { getBorderColor, getDividerColor } from '@/lib/utils';
 import { useAppStore, useDevicesStore } from '@/stores';
 
 const DeviceTagsForm = ({ device, close }: { device: DeviceObject; close: () => void }) => {

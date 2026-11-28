@@ -4,9 +4,9 @@ import { Button, Divider, Flex, rem, Slider, Text } from '@mantine/core';
 import { useField } from '@mantine/form';
 import { ICON_SIZE } from '@/constants';
 import { IndexableObj } from '@/interfaces';
-import { PostData, postDeviceUpdate } from '@/lib/api';
+import { delayedGetAllDevicesDataFromAPIWithCallback, PostData, postDeviceUpdate } from '@/lib/api';
 import { getDividerColor } from '@/lib/utils';
-import { useAppStore } from '@/stores';
+import { useAppStore, useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 import { NEO_PIXEL } from '../../constants';
 import { NeoPixelObject } from '../../interfaces';
@@ -29,6 +29,7 @@ const SliderFormMulti = ({
   setIsLoading,
 }: SliderFormPropsMulti) => {
   const { color } = useAppStore();
+  const { addDeviceData } = useDevicesStore();
   const { websocket, online: wsOnline } = useContext(WebSocketContext);
 
   const field = useField({
@@ -48,6 +49,7 @@ const SliderFormMulti = ({
       websocket?.current?.send(JSON.stringify(data));
     } else {
       await postDeviceUpdate(data);
+      delayedGetAllDevicesDataFromAPIWithCallback(addDeviceData);
     }
     close();
     setIsLoading(true);

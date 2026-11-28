@@ -3,7 +3,7 @@ import { ActionIcon, Tooltip } from '@mantine/core';
 import classes from '@/App.module.css';
 import { ICON_SIZE, OFF_COLOR, ON_COLOR } from '@/constants';
 import { DeviceObjectType, IndexableObj } from '@/interfaces';
-import { PostData, postDeviceUpdate } from '@/lib/api';
+import { delayedGetAllDevicesDataFromAPIWithCallback, PostData, postDeviceUpdate } from '@/lib/api';
 import { useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 
@@ -54,6 +54,8 @@ const ToggleButtonMultiple = ({
       const respData = await postDeviceUpdate(data);
       if (respData) {
         addDeviceData(respData as DeviceObjectType[]);
+      } else {
+        delayedGetAllDevicesDataFromAPIWithCallback(addDeviceData);
       }
     }
     setIsLoading(true);
