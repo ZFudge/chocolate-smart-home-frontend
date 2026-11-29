@@ -9,6 +9,8 @@ vi.mock('@/components/devices/NeoPixels/PaletteModal/presets/utils', () => ({
   getPresets: vi.fn(),
 }));
 
+const mockFetch = vi.fn().mockResolvedValue(new Object({ ok: true, json: () => null }));
+
 describe('NPTable component', () => {
   beforeEach(() => {
     useDevicesStore.setState({
@@ -18,8 +20,12 @@ describe('NPTable component', () => {
       neoPixelDevices: neoPixelsMockData,
       selectedDevices: [],
     });
+    vi.stubGlobal('fetch', mockFetch);
   });
-  afterEach(vi.clearAllMocks);
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
 
   it('should add/remove rows from selection when clicked', async () => {
     const { getByTestId } = render(<NPTable />);
@@ -31,26 +37,22 @@ describe('NPTable component', () => {
     expect(
       secondCheckbox.parentElement?.parentElement?.parentElement?.hasAttribute('data-checked')
     ).toBe(false);
-    act(() => fireEvent.click(firstCheckbox));
+    await act(() => fireEvent.click(firstCheckbox));
     expect(
       firstCheckbox.parentElement?.parentElement?.parentElement?.hasAttribute('data-checked')
     ).toBe(true);
     expect(
       secondCheckbox.parentElement?.parentElement?.parentElement?.hasAttribute('data-checked')
     ).toBe(false);
-    act(() => {
-      fireEvent.click(firstCheckbox);
-      fireEvent.click(secondCheckbox);
-    });
+    await act(() => fireEvent.click(firstCheckbox));
+    await act(() => fireEvent.click(secondCheckbox));
     expect(
       firstCheckbox.parentElement?.parentElement?.parentElement?.hasAttribute('data-checked')
     ).toBe(false);
     expect(
       secondCheckbox.parentElement?.parentElement?.parentElement?.hasAttribute('data-checked')
     ).toBe(true);
-    act(() => {
-      fireEvent.click(secondCheckbox);
-    });
+    await act(() => fireEvent.click(secondCheckbox));
     expect(
       firstCheckbox.parentElement?.parentElement?.parentElement?.hasAttribute('data-checked')
     ).toBe(false);
@@ -59,14 +61,14 @@ describe('NPTable component', () => {
     ).toBe(false);
   });
 
-  it('should call api.postUpdate when power button clicked', async () => {
+  it('should call api.postDeviceUpdate when power button clicked', async () => {
+    const apiModule = await import('@/lib/api');
     const { getByTestId } = render(<NPTable />);
     const powerButton: HTMLElement = getByTestId('1-on-toggle-button');
-    const apiModule = await import('@/lib/api');
-    act(() => fireEvent.mouseDown(powerButton));
-    act(() => fireEvent.mouseUp(powerButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    await act(() => fireEvent.mouseDown(powerButton));
+    await act(() => fireEvent.mouseUp(powerButton));
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: false,
@@ -76,21 +78,20 @@ describe('NPTable component', () => {
 
   it('should open/close palette modal', async () => {
     const { getByTestId } = render(<NPTable />);
-
     const paletteButton: HTMLElement = getByTestId('1-tr-palette-button');
-    fireEvent.click(paletteButton);
+    await act(() => fireEvent.click(paletteButton));
     const paletteModal = getByTestId('palette-modal');
     expect(paletteModal).toBeTruthy();
   });
 
-  it('should call api.postUpdate when twinkle button clicked', async () => {
+  it('should call api.postDeviceUpdate when twinkle button clicked', async () => {
+    const apiModule = await import('@/lib/api');
     const { getByTestId } = render(<NPTable />);
     const twinkleButton: HTMLElement = getByTestId('1-twinkle-toggle-button');
-    const apiModule = await import('@/lib/api');
-    act(() => fireEvent.mouseDown(twinkleButton));
-    act(() => fireEvent.mouseUp(twinkleButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    await act(() => fireEvent.mouseDown(twinkleButton));
+    await act(() => fireEvent.mouseUp(twinkleButton));
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: false,
@@ -98,14 +99,14 @@ describe('NPTable component', () => {
     });
   });
 
-  it('should call api.postUpdate when transform button clicked', async () => {
+  it('should call api.postDeviceUpdate when transform button clicked', async () => {
+    const apiModule = await import('@/lib/api');
     const { getByTestId } = render(<NPTable />);
     const transformButton: HTMLElement = getByTestId('1-transform-toggle-button');
-    const apiModule = await import('@/lib/api');
-    act(() => fireEvent.mouseDown(transformButton));
-    act(() => fireEvent.mouseUp(transformButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    await act(() => fireEvent.mouseDown(transformButton));
+    await act(() => fireEvent.mouseUp(transformButton));
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: false,
@@ -114,18 +115,18 @@ describe('NPTable component', () => {
   });
 
   it('should set ms', async () => {
+    const apiModule = await import('@/lib/api');
     const { getByTestId, findByTestId } = render(<NPTable />);
     const msButton: HTMLElement = getByTestId('1-ms-popover-slider-button');
-    act(() => fireEvent.click(msButton));
+    await act(() => fireEvent.click(msButton));
     const msSlider = await findByTestId('neo-pixel-slider-form-input');
     const submitButton = await findByTestId('neo-pixel-slider-form-submit-button');
-    const apiModule = await import('@/lib/api');
-    msSlider.focus();
+    act(() => msSlider.focus());
     await userEvent.keyboard('[ArrowUp]');
     await userEvent.keyboard('[ArrowUp]');
-    act(() => fireEvent.click(submitButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    await act(() => fireEvent.click(submitButton));
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: 7,
@@ -134,18 +135,18 @@ describe('NPTable component', () => {
   });
 
   it('should set brightness', async () => {
+    const apiModule = await import('@/lib/api');
     const { getByTestId, findByTestId } = render(<NPTable />);
     const brightnessButton: HTMLElement = getByTestId('1-brightness-popover-slider-button');
-    fireEvent.click(brightnessButton);
+    await act(() => fireEvent.click(brightnessButton));
     const brightnessSlider = await findByTestId('neo-pixel-slider-form-input');
     const submitButton = await findByTestId('neo-pixel-slider-form-submit-button');
-    const apiModule = await import('@/lib/api');
-    brightnessSlider.focus();
+    act(() => brightnessSlider.focus());
     await userEvent.keyboard('[ArrowUp]');
     await userEvent.keyboard('[ArrowUp]');
-    act(() => fireEvent.click(submitButton));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    await act(() => fireEvent.click(submitButton));
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: 1,
       device_type_name: 'neo_pixel',
       value: 129,
@@ -163,10 +164,10 @@ describe('NPTable component', () => {
 
     expect(checkbox1).not.toHaveAttribute('data-checked');
     expect(checkbox2).not.toHaveAttribute('data-checked');
-    act(() => fireEvent.click(toggleAllCheckbox));
+    await act(() => fireEvent.click(toggleAllCheckbox));
     expect(checkbox1).toHaveAttribute('data-checked', 'true');
     expect(checkbox2).toHaveAttribute('data-checked', 'true');
-    act(() => fireEvent.click(toggleAllCheckbox));
+    await act(() => fireEvent.click(toggleAllCheckbox));
     expect(checkbox1).not.toHaveAttribute('data-checked');
     expect(checkbox2).not.toHaveAttribute('data-checked');
   });

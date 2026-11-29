@@ -4,9 +4,9 @@ import { Button, Divider, Flex, rem, Slider, Text } from '@mantine/core';
 import { useField } from '@mantine/form';
 import { ICON_SIZE } from '@/constants';
 import { IndexableObj } from '@/interfaces';
-import { PostData, postUpdate } from '@/lib/api';
+import { delayedGetAllDevicesDataFromAPIWithCallback, PostData, postDeviceUpdate } from '@/lib/api';
 import { getDividerColor } from '@/lib/utils';
-import { useAppStore } from '@/stores';
+import { useAppStore, useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 import { NEO_PIXEL } from '../../constants';
 import { NeoPixelObject } from '../../interfaces';
@@ -29,7 +29,8 @@ const SliderFormMulti = ({
   setIsLoading,
 }: SliderFormPropsMulti) => {
   const { color } = useAppStore();
-  const websocket = useContext(WebSocketContext);
+  const { addDeviceData } = useDevicesStore();
+  const { websocket, online: wsOnline } = useContext(WebSocketContext);
 
   const field = useField({
     initialValue: indexableObject
@@ -37,17 +38,18 @@ const SliderFormMulti = ({
       : devices[0][name.toLowerCase() as keyof NeoPixelObject],
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const data = {
       name: name.toLowerCase(),
       value: field.getValue(),
       mqtt_id: devices.map((device) => device.mqtt_id),
       device_type_name: NEO_PIXEL,
     } as PostData;
-    if (websocket) {
-      websocket.send(JSON.stringify(data));
+    if (wsOnline) {
+      websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      await postDeviceUpdate(data);
+      delayedGetAllDevicesDataFromAPIWithCallback(addDeviceData);
     }
     close();
     setIsLoading(true);

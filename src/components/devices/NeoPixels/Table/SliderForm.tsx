@@ -4,9 +4,12 @@ import { Button, Divider, Flex, rem, Slider, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { ICON_SIZE } from '@/constants';
 import { IndexableObj } from '@/interfaces';
-import { postUpdate } from '@/lib/api';
+import {
+  delayedGetSingleDeviceWithPluginDataFromAPIWithCallback,
+  postDeviceUpdate,
+} from '@/lib/api';
 import { getDividerColor } from '@/lib/utils';
-import { useAppStore } from '@/stores';
+import { useAppStore, useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 import { NEO_PIXEL } from '../constants';
 
@@ -21,7 +24,8 @@ interface SliderFormProps {
 
 const SliderForm = ({ device, name, Icon, close, setIsLoading, initialValue }: SliderFormProps) => {
   const { color } = useAppStore();
-  const websocket = useContext(WebSocketContext);
+  const { addDeviceData } = useDevicesStore();
+  const { websocket, online: wsOnline } = useContext(WebSocketContext);
 
   const field = useForm({
     initialValues: {
@@ -30,17 +34,18 @@ const SliderForm = ({ device, name, Icon, close, setIsLoading, initialValue }: S
     },
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const data = {
       name: name.toLowerCase(),
       value: field.getValues()[name.toLowerCase()],
       mqtt_id: device.mqtt_id,
       device_type_name: NEO_PIXEL,
     };
-    if (websocket) {
-      websocket.send(JSON.stringify(data));
+    if (wsOnline) {
+      websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      await postDeviceUpdate(data);
+      delayedGetSingleDeviceWithPluginDataFromAPIWithCallback(device.mqtt_id, addDeviceData);
     }
     close();
     setIsLoading(true);

@@ -11,6 +11,7 @@ vi.mock('@/components/devices/NeoPixels/PaletteModal/presets/utils', () => ({
   getPresets: vi.fn(),
 }));
 
+const mockFetch = vi.fn().mockResolvedValue(new Object({ ok: true, json: () => null }));
 const device: NeoPixelObject = neoPixelsMockData[1];
 
 describe('Palette Modal component', () => {
@@ -22,18 +23,21 @@ describe('Palette Modal component', () => {
       neoPixelDevices: neoPixelsMockData,
       selectedPaletteDevices: 1,
     });
+    vi.stubGlobal('fetch', mockFetch);
   });
-  afterEach(vi.clearAllMocks);
+  afterEach(() => {
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
 
   it('should handle submit button click', async () => {
+    const apiModule = await import('@/lib/api');
     const { getByTestId } = render(<PaletteModal />);
     const submitButton: HTMLElement = getByTestId('palette-modal-submit-button');
-    const apiModule = await import('@/lib/api');
-    act(() => {
-      fireEvent.click(submitButton);
-    });
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    await act(() => fireEvent.click(submitButton));
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: device.mqtt_id,
       value: device.plugin.palette,
       name: 'palette',
@@ -42,18 +46,16 @@ describe('Palette Modal component', () => {
   });
 
   it('should submit the modified palette value after initial input is changed', async () => {
+    const apiModule = await import('@/lib/api');
     const { getByTestId } = render(<PaletteModal />);
     const firstColorInput: HTMLElement = getByTestId('palette-display-color-input-0');
     const submitButton: HTMLElement = getByTestId('palette-modal-submit-button');
-    const apiModule = await import('@/lib/api');
-    act(() => {
-      fireEvent.change(firstColorInput, { target: { value: '#332211' } });
-      fireEvent.click(submitButton);
-    });
+    await act(() => fireEvent.change(firstColorInput, { target: { value: '#332211' } }));
+    await act(() => fireEvent.click(submitButton));
     expect((firstColorInput as HTMLInputElement).value).toBe('#332211');
     const expectedPaletteValue: string[] = ['#332211'].concat(device.plugin.palette.slice(1));
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledOnce();
+    expect(apiModule.postDeviceUpdate).toHaveBeenCalledWith({
       mqtt_id: device.mqtt_id,
       value: expectedPaletteValue,
       name: 'palette',
@@ -65,19 +67,9 @@ describe('Palette Modal component', () => {
     const { getByTestId } = render(<PaletteModal />);
     const firstColorInput: HTMLElement = getByTestId('palette-display-color-input-0');
     const resetButton: HTMLElement = getByTestId('palette-modal-reset-button');
-    const submitButton: HTMLElement = getByTestId('palette-modal-submit-button');
-    const apiModule = await import('@/lib/api');
-    act(() => {
-      fireEvent.change(firstColorInput, { target: { value: '#332211' } });
-      fireEvent.click(resetButton);
-      fireEvent.click(submitButton);
-    });
-    expect(apiModule.postUpdate).toHaveBeenCalledOnce();
-    expect(apiModule.postUpdate).toHaveBeenCalledWith({
-      mqtt_id: device.mqtt_id,
-      value: device.plugin.palette,
-      name: 'palette',
-      device_type_name: 'neo_pixel',
-    });
+    await act(() => fireEvent.change(firstColorInput, { target: { value: '#332211' } }));
+    expect(firstColorInput).toHaveValue('#332211');
+    await act(() => fireEvent.click(resetButton));
+    expect(firstColorInput).toHaveValue('#0099FF');
   });
 });

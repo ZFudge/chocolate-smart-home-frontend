@@ -15,7 +15,7 @@ import {
   WebSocketConnectionIndicator,
 } from '@/components';
 import Router from './components/Router';
-import { DeviceObjectType } from './interfaces';
+import { getAllDevicesDataFromAPIWithCallback } from './lib/api';
 import { useDevicesStore } from './stores';
 import { useWebsocket, WebSocketContext } from './ws';
 
@@ -25,21 +25,12 @@ const theme = createTheme({
 });
 
 const App = () => {
-  const { connect, websocket } = useWebsocket();
+  const wsContext = useWebsocket();
   const { addDeviceData, setRequestAllDeviceDataLastSent } = useDevicesStore();
 
   useEffect(() => {
-    const getDevices = async () => {
-      const response = await fetch('/api/devices/');
-      if (!response.ok) {
-        console.error(response.statusText); // eslint-disable-line no-console
-        return;
-      }
-      const data = await response.json();
-      data.forEach((device: DeviceObjectType) => (device.fetchedFromDb = true));
-      addDeviceData(data);
-    };
-    getDevices();
+    getAllDevicesDataFromAPIWithCallback(addDeviceData);
+
     const getRequestAllDeviceDataLastSent = async () => {
       const response = await fetch('/api/request_all_device_data_last_sent/');
       if (!response.ok) {
@@ -55,9 +46,9 @@ const App = () => {
       const data = JSON.parse(msgEvent.data);
       addDeviceData(data);
     };
-    connect(handleMessage);
+    wsContext.connect(handleMessage);
     return () => {
-      websocket?.close();
+      wsContext.websocket?.current?.close();
     };
   }, []);
 
@@ -65,7 +56,7 @@ const App = () => {
     <MantineProvider theme={theme}>
       <BrowserRouter>
         <Notifications />
-        <WebSocketContext.Provider value={websocket}>
+        <WebSocketContext.Provider value={wsContext}>
           <AppShell header={{ height: '5em' }} padding="md">
             <AppShell.Header
               style={{

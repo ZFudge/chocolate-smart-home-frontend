@@ -35,17 +35,19 @@ const PopoverSlider = ({
     }
   };
 
-  const labelElement = (
+  const LabelElement = (
     <Flex align="center" gap="xs">
       <Icon color={color} size={ICON_SIZE} />
-      <Text>Adjust {name}</Text>
+      <Text>
+        {name}: {device.plugin?.[name.toLowerCase() as keyof IndexableObj]}
+      </Text>
     </Flex>
   );
 
   return (
-    <Popover trapFocus position="bottom" withArrow shadow="md" opened={opened}>
+    <Popover position="bottom" withArrow shadow="md" opened={opened}>
       <Popover.Target>
-        <Tooltip label={labelElement} withArrow>
+        <Tooltip label={LabelElement} withArrow>
           <ActionIcon
             onClick={open}
             size="xl"

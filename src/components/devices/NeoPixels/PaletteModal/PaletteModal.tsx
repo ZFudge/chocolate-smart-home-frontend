@@ -1,7 +1,10 @@
 import { useContext } from 'react';
 import { Button, Flex, FocusTrap, Modal } from '@mantine/core';
-import { postUpdate } from '@/lib/api';
-import { useAppStore } from '@/stores';
+import {
+  delayedGetSingleDeviceWithPluginDataFromAPIWithCallback,
+  postDeviceUpdate,
+} from '@/lib/api';
+import { useAppStore, useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 import { DEFAULT_PALETTE } from '../constants';
 import { NeoPixelObject, PaletteFormValuesType } from '../interfaces';
@@ -14,8 +17,9 @@ import SavePalette from './SavePalette';
 
 const PaletteModal = () => {
   const { selectedPaletteDevices, neoPixelDevices, setSelectedPaletteDevices } = useNeoPixelStore();
-  const websocket = useContext(WebSocketContext);
+  const { websocket, online: wsOnline } = useContext(WebSocketContext);
   const { color } = useAppStore();
+  const { addDeviceData } = useDevicesStore();
 
   const device = neoPixelDevices[selectedPaletteDevices as number] as NeoPixelObject;
   const form = usePaletteForm({
@@ -28,17 +32,18 @@ const PaletteModal = () => {
     ),
   });
 
-  const handleSubmit = (values: typeof form.values) => {
+  const handleSubmit = async (values: typeof form.values) => {
     const data = {
       mqtt_id: device.mqtt_id,
       name: 'palette',
       device_type_name: 'neo_pixel',
       value: Object.values(values),
     };
-    if (websocket?.readyState === 1) {
-      websocket.send(JSON.stringify(data));
+    if (wsOnline) {
+      websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      await postDeviceUpdate(data);
+      delayedGetSingleDeviceWithPluginDataFromAPIWithCallback(device.mqtt_id, addDeviceData);
     }
     setSelectedPaletteDevices(null);
   };

@@ -2,8 +2,9 @@ import { useContext, useEffect, useState } from 'react';
 import { ActionIcon, Tooltip } from '@mantine/core';
 import classes from '@/App.module.css';
 import { ICON_SIZE, OFF_COLOR, ON_COLOR } from '@/constants';
-import { IndexableObj } from '@/interfaces';
-import { PostData, postUpdate } from '@/lib/api';
+import { DeviceObjectType, IndexableObj } from '@/interfaces';
+import { delayedGetAllDevicesDataFromAPIWithCallback, PostData, postDeviceUpdate } from '@/lib/api';
+import { useDevicesStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 
 interface ToggleButtonMultipleProps {
@@ -23,7 +24,8 @@ const ToggleButtonMultiple = ({
   Icon,
   deviceTypeName,
 }: ToggleButtonMultipleProps) => {
-  const websocket = useContext(WebSocketContext);
+  const { websocket, online: wsOnline } = useContext(WebSocketContext);
+  const { addDeviceData } = useDevicesStore();
   const [isLoading, setIsLoading] = useState(false);
 
   const getValue = () =>
@@ -39,17 +41,22 @@ const ToggleButtonMultiple = ({
 
   useEffect(() => setIsLoading(false), [getValue()]);
 
-  const handleToggle = () => {
+  const handleToggle = async () => {
     const data = {
       device_type_name: deviceTypeName,
       mqtt_id: devices.map((d: IndexableObj) => d.mqtt_id),
       name: settingName.toLowerCase(),
       value: !getValue(),
     } as PostData;
-    if (websocket) {
-      websocket.send(JSON.stringify(data));
+    if (wsOnline) {
+      websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      const respData = await postDeviceUpdate(data);
+      if (respData) {
+        addDeviceData(respData as DeviceObjectType[]);
+      } else {
+        delayedGetAllDevicesDataFromAPIWithCallback(addDeviceData);
+      }
     }
     setIsLoading(true);
   };

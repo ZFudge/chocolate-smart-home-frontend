@@ -1,7 +1,7 @@
 import { useContext, type KeyboardEventHandler } from 'react';
 import { Button, Flex, FocusTrap, Modal } from '@mantine/core';
 import { DeviceObject } from '@/interfaces';
-import { PostData, postUpdate } from '@/lib/api';
+import { PostData, postDeviceUpdate } from '@/lib/api';
 import { useAppStore } from '@/stores';
 import { WebSocketContext } from '@/ws';
 import { LeonardoCommandObject } from '../interfaces';
@@ -15,7 +15,7 @@ interface ConfirmationModalProps {
 }
 
 const ConfirmationModal = ({ onClose, leoCommand }: ConfirmationModalProps) => {
-  const websocket = useContext(WebSocketContext);
+  const { websocket, online: wsOnline } = useContext(WebSocketContext);
   const { color } = useAppStore();
 
   if (!leoCommand) {
@@ -23,7 +23,7 @@ const ConfirmationModal = ({ onClose, leoCommand }: ConfirmationModalProps) => {
   }
   const { command, device } = leoCommand;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const data: PostData = {
       mqtt_id: device.mqtt_id,
       name: 'command',
@@ -31,10 +31,10 @@ const ConfirmationModal = ({ onClose, leoCommand }: ConfirmationModalProps) => {
       value: command as LeonardoCommand,
     };
 
-    if (websocket) {
-      websocket.send(JSON.stringify(data));
+    if (wsOnline) {
+      websocket?.current?.send(JSON.stringify(data));
     } else {
-      postUpdate(data);
+      await postDeviceUpdate(data);
     }
     onClose();
     notifyLeonardoCommandSent(command as LeonardoCommand, device as DeviceObject);
