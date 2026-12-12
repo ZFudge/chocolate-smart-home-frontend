@@ -5,10 +5,12 @@ import { IoIosTime } from 'react-icons/io';
 import { IoSparklesSharp } from 'react-icons/io5';
 import { MdSunny } from 'react-icons/md';
 import { Checkbox, Table } from '@mantine/core';
-import { SyncDeviceDataButton, ValueFilter } from '@/components';
+import { SchedulerIcon, SyncDeviceDataButton, ValueFilter } from '@/components';
 import { TagsFilterButton } from '@/components/common/Tables';
 import { getTextInputStyles } from '@/lib/utils';
 import { useAppStore } from '@/stores';
+import { NEO_PIXEL } from '../../constants';
+import SchedulerFields from '../../SchedulerFields';
 import useNeoPixelStore from '../../useNeoPixelStore';
 import HeaderColumnToggler from './HeaderColumnToggler';
 import Palettes from './Palettes';
@@ -46,7 +48,12 @@ const Header = () => {
         <TagsFilterButton devices={neoPixelDevicesArray} />
       </Table.Th>
       <Table.Th>
-        {/* <SchedulerIcon deviceTypeName={NEO_PIXEL} devices={neoPixelDevicesArray} /> */}
+        <SchedulerIcon
+          Fields={SchedulerFields}
+          deviceTypeName={NEO_PIXEL}
+          devices={neoPixelDevicesArray}
+          valueKey="on"
+        />
       </Table.Th>
       <Table.Th w={WIDTH} miw={WIDTH} ta="center">
         <HeaderColumnToggler Icon={FaPowerOff} settingName="On" />

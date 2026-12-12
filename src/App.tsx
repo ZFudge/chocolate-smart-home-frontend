@@ -66,12 +66,12 @@ const App = () => {
                 padding: '1em',
               }}
             >
-              <Flex gap="lg">
+              <Flex gap="sm">
                 <ColorThemePickerIcon />
                 <SyncDeviceDataButton />
                 <TagsButton />
               </Flex>
-              <Flex gap="lg" align="center">
+              <Flex gap="sm" align="center">
                 <ThemeToggler />
                 <WebSocketConnectionIndicator />
               </Flex>
