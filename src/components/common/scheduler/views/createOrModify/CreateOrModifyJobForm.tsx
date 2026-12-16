@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Checkbox, Flex, TextInput, Title } from '@mantine/core';
-import { isNotEmpty, useForm } from '@mantine/form';
+import { isNotEmpty, isOneOf, useForm } from '@mantine/form';
 import { DeviceObject, SchedulerFormFields } from '@/interfaces';
 import { notifyJobCreateFailed, notifyJobCreateSuccess } from '@/lib/notifications';
 import { useAppStore } from '@/stores';
@@ -37,14 +37,14 @@ const CreateOrModifyJobForm = ({
       name: editJob?.name || '',
       mqtt_ids: editJob?.mqtt_ids.map((mqtt_id) => mqtt_id.toString()) || [],
       key: valueKey || '',
-      value: editJob?.message_kvp.value || null,
+      value: editJob ? editJob.message_kvp.value : null,
       schedulerKwargs: editJob?.scheduler_kwargs || {},
       active: editJob?.active ?? true,
     },
     validateInputOnChange: true,
     validate: {
       name: isNotEmpty('Name is required'),
-      value: isNotEmpty('Value is required'),
+      value: isOneOf([true, false]),
       schedulerKwargs: (kwargs) => {
         if (kwargs.trigger === 'cron') {
           for (let i = 0; i < CRON_TYPES.length; i++) {

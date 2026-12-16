@@ -9,8 +9,9 @@ const Time = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) => {
 
   const handleTimeUpdate = (value: string) => {
     const schedulerKwargs = form.getValues().schedulerKwargs;
-    schedulerKwargs.time = value;
+    schedulerKwargs.interval = value;
     form.setFieldValue('schedulerKwargs', schedulerKwargs);
+    form.setDirty({ schedulerKwargs: true });
   };
 
   return (
@@ -25,7 +26,7 @@ const Time = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) => {
         width: 'target',
       }}
       onChange={handleTimeUpdate}
-      value={form.values.schedulerKwargs.time}
+      value={form.values.schedulerKwargs.interval}
     />
   );
 };

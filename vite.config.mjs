@@ -15,7 +15,7 @@ export default defineConfig({
         ws: true,
       },
       '/scheduler': {
-        target: 'http://csm-nginx-dev:80/scheduler',
+        target: 'http://csm-nginx-dev:80',
         changeOrigin: true,
       },
     }

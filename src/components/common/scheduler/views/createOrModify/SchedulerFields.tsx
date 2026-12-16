@@ -25,7 +25,7 @@ const SchedulerFields = ({ form }: { form: UseFormReturnType<JobFormValuesType> 
       />
       {form.values.schedulerKwargs.trigger === 'cron' && <CronFields form={form} />}
       {form.values.schedulerKwargs.trigger === 'date' && <DateFields form={form} />}
-      {form.values.schedulerKwargs.trigger === 'time' && <Time form={form} />}
+      {form.values.schedulerKwargs.trigger === 'interval' && <Time form={form} />}
     </Flex>
   );
 };

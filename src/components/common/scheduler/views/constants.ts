@@ -5,9 +5,9 @@ export const VIEWS = {
 };
 
 export const SCHEDULE_TYPES = [
-  { value: 'cron', label: 'Intervals' },
+  { value: 'cron', label: 'Cron' },
   { value: 'date', label: 'Datetime' },
-  { value: 'time', label: 'Time' },
+  { value: 'interval', label: 'Time' },
 ];
 
 export const SCHEDULE_TYPE_OPTIONS = SCHEDULE_TYPES.map((type) => ({

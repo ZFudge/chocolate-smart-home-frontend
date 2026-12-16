@@ -7,6 +7,7 @@ const DateFields = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) =>
     const schedulerKwargs = form.getValues().schedulerKwargs;
     schedulerKwargs.run_date = value;
     form.setFieldValue('schedulerKwargs', schedulerKwargs);
+    form.setDirty({ schedulerKwargs: true });
   };
 
   return (
