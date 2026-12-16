@@ -12,6 +12,7 @@ const CronFields = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) =>
     const schedulerKwargs = form.getValues().schedulerKwargs;
     schedulerKwargs[fieldName] = value;
     form.setFieldValue('schedulerKwargs', schedulerKwargs);
+    form.setDirty({ schedulerKwargs: true });
   };
 
   return (
