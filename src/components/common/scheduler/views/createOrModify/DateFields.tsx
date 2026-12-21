@@ -4,10 +4,10 @@ import { JobFormValuesType } from '../../interfaces';
 
 const DateFields = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) => {
   const handleDateUpdate = (value: string | null) => {
-    const schedulerKwargs = form.getValues().schedulerKwargs;
-    schedulerKwargs.run_date = value;
-    form.setFieldValue('schedulerKwargs', schedulerKwargs);
-    form.setDirty({ schedulerKwargs: true });
+    const triggerKwargs = form.getValues().triggerKwargs;
+    triggerKwargs.run_date = value;
+    form.setFieldValue('triggerKwargs', triggerKwargs);
+    form.setDirty({ triggerKwargs: true });
   };
 
   return (
@@ -21,7 +21,7 @@ const DateFields = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) =>
         format: '12h',
       }}
       onChange={(value: string | null) => handleDateUpdate(value)}
-      value={form.values.schedulerKwargs.run_date}
+      value={form.values.triggerKwargs.run_date}
     />
   );
 };

@@ -5,10 +5,11 @@ import { ICON_SIZE, MAX_DEVICE_NAME_LENGTH, MIN_DEVICE_NAME_LENGTH } from '@/con
 import { DeviceObject } from '@/interfaces';
 import { notifyDeviceNameChanged, notifyDeviceNameChangeFailed } from '@/lib/notifications';
 import { getDividerColor, getTextInputStyles } from '@/lib/utils';
-import { useAppStore } from '@/stores';
+import { useAppStore, useDevicesStore } from '@/stores';
 
 const DeviceSettingsForm = ({ device, close }: { device: DeviceObject; close: () => void }) => {
   const { color } = useAppStore();
+  const { addDeviceData } = useDevicesStore();
 
   const form = useForm({
     initialValues: {
@@ -32,8 +33,8 @@ const DeviceSettingsForm = ({ device, close }: { device: DeviceObject; close: ()
   });
 
   const handleSubmit = async (values: typeof form.values) => {
-    const response = await fetch(`/api/device/${device.mqtt_id}/name`, {
-      method: 'POST',
+    const response = await fetch(`/api/devices/${device.mqtt_id}`, {
+      method: 'PATCH',
       body: JSON.stringify({ name: values.name }),
       headers: {
         'Content-Type': 'application/json',
@@ -45,6 +46,8 @@ const DeviceSettingsForm = ({ device, close }: { device: DeviceObject; close: ()
       return;
     }
     notifyDeviceNameChanged(device, values.name);
+    const updatedDevice = await response.json();
+    addDeviceData(updatedDevice);
     close();
   };
 

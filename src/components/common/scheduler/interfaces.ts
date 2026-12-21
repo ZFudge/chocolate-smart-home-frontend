@@ -11,7 +11,7 @@ export interface Job {
   name: string;
   mqtt_ids: string[];
   message_kvp: MessageKVP;
-  scheduler_kwargs: Record<string, any>;
+  trigger_kwargs: Record<string, any>;
   active: boolean;
 }
 
@@ -21,7 +21,7 @@ export interface JobFormValuesType {
   mqtt_ids: string[];
   key: string;
   value: any;
-  schedulerKwargs: Record<string, any>;
+  triggerKwargs: Record<string, any>;
   active: boolean;
 }
 
@@ -31,7 +31,7 @@ export interface JobRequestData {
   name: string;
   mqtt_ids: number[];
   message_kvp: MessageKVP;
-  scheduler_kwargs: Record<string, any>;
+  trigger_kwargs: Record<string, any>;
   active: boolean;
 }
 

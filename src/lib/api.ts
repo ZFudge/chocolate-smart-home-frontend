@@ -50,9 +50,9 @@ export const createNewTag = async (tagName: string) => {
 };
 
 export const updateDeviceTags = async (device: DeviceObject, tags: number[]) => {
-  const response = await fetch(`/api/devices/`, {
+  const response = await fetch(`/api/devices/${device.mqtt_id}`, {
     method: 'PATCH',
-    body: JSON.stringify({ mqtt_id: device.mqtt_id, tags }),
+    body: JSON.stringify({ tags }),
     headers: {
       'Content-Type': 'application/json',
     },

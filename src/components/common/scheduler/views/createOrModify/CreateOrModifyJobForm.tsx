@@ -38,14 +38,14 @@ const CreateOrModifyJobForm = ({
       mqtt_ids: editJob?.mqtt_ids.map((mqtt_id) => mqtt_id.toString()) || [],
       key: valueKey || '',
       value: editJob ? editJob.message_kvp.value : null,
-      schedulerKwargs: editJob?.scheduler_kwargs || {},
+      triggerKwargs: editJob?.trigger_kwargs || {},
       active: editJob?.active ?? true,
     },
     validateInputOnChange: true,
     validate: {
       name: isNotEmpty('Name is required'),
       value: isOneOf([true, false]),
-      schedulerKwargs: (kwargs) => {
+      triggerKwargs: (kwargs) => {
         if (kwargs.trigger === 'cron') {
           for (let i = 0; i < CRON_TYPES.length; i++) {
             const cronType = CRON_TYPES[i];
@@ -70,7 +70,7 @@ const CreateOrModifyJobForm = ({
         key: values.key,
         value: values.value,
       },
-      scheduler_kwargs: values.schedulerKwargs,
+      trigger_kwargs: values.triggerKwargs,
       active: values.active,
     };
     if (!isNewJob && values.job_id) {

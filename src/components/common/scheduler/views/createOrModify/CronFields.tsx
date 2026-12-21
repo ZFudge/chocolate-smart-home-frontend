@@ -9,10 +9,10 @@ const CronFields = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) =>
   const { color } = useAppStore();
 
   const handleCronUpdate = (fieldName: string, value: string) => {
-    const schedulerKwargs = form.getValues().schedulerKwargs;
-    schedulerKwargs[fieldName] = value;
-    form.setFieldValue('schedulerKwargs', schedulerKwargs);
-    form.setDirty({ schedulerKwargs: true });
+    const triggerKwargs = form.getValues().triggerKwargs;
+    triggerKwargs[fieldName] = value;
+    form.setFieldValue('triggerKwargs', triggerKwargs);
+    form.setDirty({ triggerKwargs: true });
   };
 
   return (
@@ -25,10 +25,8 @@ const CronFields = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) =>
           data-testid={`${cronType}-input`}
           styles={getTextInputStyles(color)}
           onChange={({ target }) => handleCronUpdate(cronType, target.value)}
-          value={form.values.schedulerKwargs[cronType] || ''}
-          error={
-            form.errors.scheduler_kwargs?.[cronType as keyof typeof form.errors.scheduler_kwargs]
-          }
+          value={form.values.triggerKwargs[cronType] || ''}
+          error={form.errors.trigger_kwargs?.[cronType as keyof typeof form.errors.trigger_kwargs]}
         />
       ))}
     </Flex>

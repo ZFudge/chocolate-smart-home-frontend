@@ -8,10 +8,10 @@ const Time = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) => {
   const { color } = useAppStore();
 
   const handleTimeUpdate = (value: string) => {
-    const schedulerKwargs = form.getValues().schedulerKwargs;
-    schedulerKwargs.interval = value;
-    form.setFieldValue('schedulerKwargs', schedulerKwargs);
-    form.setDirty({ schedulerKwargs: true });
+    const triggerKwargs = form.getValues().triggerKwargs;
+    triggerKwargs.interval = value;
+    form.setFieldValue('triggerKwargs', triggerKwargs);
+    form.setDirty({ triggerKwargs: true });
   };
 
   return (
@@ -26,7 +26,7 @@ const Time = ({ form }: { form: UseFormReturnType<JobFormValuesType> }) => {
         width: 'target',
       }}
       onChange={handleTimeUpdate}
-      value={form.values.schedulerKwargs.interval}
+      value={form.values.triggerKwargs.interval}
     />
   );
 };

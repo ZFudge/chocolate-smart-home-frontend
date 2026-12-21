@@ -21,15 +21,15 @@ const SavePalette = () => {
   });
 
   const handleSavePalettePreset = async () => {
-    const palette = Object.values(form.getValues()) as string[];
-    await fetch('/api/neo_pixel/palettes/', {
+    const colors = Object.values(form.getValues()) as string[];
+    await fetch('/api/neo_pixel/palettes/new', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         name: nameField.getValue(),
-        palette,
+        colors,
       }),
     }).then(async (resp) => {
       if (!resp.ok) {
