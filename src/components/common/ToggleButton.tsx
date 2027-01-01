@@ -52,6 +52,8 @@ const ToggleButton = ({ device, indexableObject, Icon, label, settingName }: Tog
 
   let mouseDown: boolean = false;
   let mouseDownHeldPastThreshold: boolean = false;
+  let keyDown: boolean = false;
+  let keyDownHeldPastThreshold: boolean = false;
   return (
     <Tooltip label={label}>
       <ActionIcon
@@ -70,6 +72,29 @@ const ToggleButton = ({ device, indexableObject, Icon, label, settingName }: Tog
             handleToggle(true);
             mouseDownHeldPastThreshold = true;
           }, 2000);
+        }}
+        onKeyDown={(e) => {
+          if (e.code !== 'NumpadEnter') {
+            return;
+          }
+          keyDown = true;
+          setTimeout(() => {
+            if (!keyDown) {
+              return;
+            }
+            // Resend the current value to the controller.
+            // This is useful when a controller's current state is not being published,
+            // but the controller is still connected to the network and is receiving messages. */
+            handleToggle(true);
+            keyDownHeldPastThreshold = true;
+          }, 2000);
+        }}
+        onKeyUp={() => {
+          if (keyDownHeldPastThreshold) {
+            handleToggle();
+          }
+          keyDownHeldPastThreshold = false;
+          keyDown = false;
         }}
         onMouseUp={() => {
           if (!mouseDownHeldPastThreshold) {

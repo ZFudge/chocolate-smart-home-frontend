@@ -3,7 +3,7 @@ import { ImPriceTags } from 'react-icons/im';
 import { ActionIcon, Popover, Tooltip } from '@mantine/core';
 import { useClickOutside, useDisclosure } from '@mantine/hooks';
 import { ICON_SIZE } from '@/constants';
-import { Tag } from '@/interfaces';
+import { getAllTagsFromAPI } from '@/lib/api';
 import { useAppStore, useDevicesStore } from '@/stores';
 import TagsForm from './TagsForm';
 
@@ -25,16 +25,7 @@ const TagsButton = () => {
   };
 
   useEffect(() => {
-    const getTags = async () => {
-      const response = await fetch('/api/tags/');
-      if (!response.ok) {
-        console.error(response.statusText); // eslint-disable-line no-console
-        return;
-      }
-      const data = await response.json();
-      addTagsData(data as Tag[]);
-    };
-    getTags();
+    getAllTagsFromAPI().then((data) => addTagsData(data));
   }, [addTagsData]);
 
   return (

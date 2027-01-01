@@ -15,7 +15,10 @@ import {
   WebSocketConnectionIndicator,
 } from '@/components';
 import Router from './components/Router';
-import { getAllDevicesDataFromAPIWithCallback } from './lib/api';
+import {
+  getAllDevicesDataFromAPIWithCallback,
+  getRequestAllDeviceDataLastSentFromAPI,
+} from './lib/api';
 import { useDevicesStore } from './stores';
 import { useWebsocket, WebSocketContext } from './ws';
 
@@ -31,16 +34,7 @@ const App = () => {
   useEffect(() => {
     getAllDevicesDataFromAPIWithCallback(addDeviceData);
 
-    const getRequestAllDeviceDataLastSent = async () => {
-      const response = await fetch('/api/request_all_device_data_last_sent/');
-      if (!response.ok) {
-        console.error(response.statusText); // eslint-disable-line no-console
-        return;
-      }
-      const data = await response.json();
-      setRequestAllDeviceDataLastSent(data);
-    };
-    getRequestAllDeviceDataLastSent();
+    getRequestAllDeviceDataLastSentFromAPI().then((data) => setRequestAllDeviceDataLastSent(data));
 
     const handleMessage = (msgEvent: MessageEvent) => {
       const data = JSON.parse(msgEvent.data);

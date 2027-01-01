@@ -24,7 +24,11 @@ const TableRow = ({ device }: { device: NeoPixelObject }) => {
   return (
     <Table.Tr
       data-testid={`${device.mqtt_id}-tr`}
-      style={{ backgroundColor: selected ? getBorderColor(color) : 'transparent', height: '5rem' }}
+      style={{
+        backgroundColor: selected ? getBorderColor(color) : 'transparent',
+        height: '5rem',
+        opacity: device.online ? 'unset' : 0.65,
+      }}
     >
       <Table.Td>
         <Checkbox

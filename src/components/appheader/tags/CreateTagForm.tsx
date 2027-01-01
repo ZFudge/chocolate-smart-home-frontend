@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Button, Flex, Loader, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { MAX_TAG_LENGTH, MIN_TAG_LENGTH } from '@/constants';
-import { Tag } from '@/interfaces';
-import { notifyTagCreated, notifyTagCreateFailed } from '@/lib/notifications';
+import { createNewTag } from '@/lib/api';
 import { getTextInputStyles } from '@/lib/utils';
 import { useAppStore, useDevicesStore } from '@/stores';
 
@@ -36,24 +35,10 @@ const CreateTagForm = ({ close }: { close: () => void }) => {
   const handleSubmit = async (values: typeof form.values) => {
     const { name } = values;
     setLoading(true);
-    const response = await fetch('/api/tags/', {
-      method: 'POST',
-      body: JSON.stringify({ name }),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-    if (!response.ok) {
-      console.error(response.statusText); // eslint-disable-line no-console
-      notifyTagCreateFailed(name);
-      return;
-    }
-    const data = await response.json();
-    addTagsData([...tags, data as Tag]);
+    const data = await createNewTag(name);
+    addTagsData([data]);
     form.reset();
-    notifyTagCreated(name);
     close();
-    setLoading(false);
   };
 
   return (

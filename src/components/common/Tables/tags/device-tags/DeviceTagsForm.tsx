@@ -36,7 +36,6 @@ const DeviceTagsForm = ({ device, close }: { device: DeviceObject; close: () => 
 
   const handleSubmit = async () => {
     const tagIds = field.getValue().map((item) => tags.find((tag) => tag.name === item)?.id);
-
     const data = await updateDeviceTags(device, tagIds as number[]);
     addDeviceData([data]);
     close();

@@ -1,8 +1,7 @@
 import { Button, Flex, Select, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { MAX_TAG_LENGTH, MIN_TAG_LENGTH } from '@/constants';
-import { Tag } from '@/interfaces';
-import { notifyTagUpdated, notifyTagUpdateFailed } from '@/lib/notifications';
+import { updateTag } from '@/lib/api';
 import { getTextInputStyles } from '@/lib/utils';
 import { useAppStore, useDevicesStore } from '@/stores';
 
@@ -40,22 +39,10 @@ const EditTagsForm = ({ close }: { close: () => void }) => {
   });
 
   const handleSubmit = async (values: typeof form.values) => {
-    const response = await fetch(`/api/tags/`, {
-      method: 'PATCH',
-      body: JSON.stringify({ name: values.name, id: values.id }),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-    if (!response.ok) {
-      console.error(response.statusText); // eslint-disable-line no-console
-      notifyTagUpdateFailed(tags.find((tag) => tag.id === values.id)?.name || '');
-      return;
-    }
-    const data = await response.json();
-    const modifiedTags = tags.map((tag) => (tag.id === data.id ? (data as Tag) : tag));
-    notifyTagUpdated(tags.find((tag) => tag.id === data.id)?.name || '');
-    addTagsData(modifiedTags);
+    const { id, name } = values;
+    const data = await updateTag(name, id as unknown as number);
+    addTagsData([data]);
+    form.reset();
     close();
   };
 

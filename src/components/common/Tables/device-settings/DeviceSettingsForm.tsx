@@ -3,7 +3,7 @@ import { Button, Container, Divider, Flex, Text, TextInput } from '@mantine/core
 import { useForm } from '@mantine/form';
 import { ICON_SIZE, MAX_DEVICE_NAME_LENGTH, MIN_DEVICE_NAME_LENGTH } from '@/constants';
 import { DeviceObject } from '@/interfaces';
-import { notifyDeviceNameChanged, notifyDeviceNameChangeFailed } from '@/lib/notifications';
+import { updateDeviceName } from '@/lib/api';
 import { getDividerColor, getTextInputStyles } from '@/lib/utils';
 import { useAppStore, useDevicesStore } from '@/stores';
 
@@ -33,21 +33,8 @@ const DeviceSettingsForm = ({ device, close }: { device: DeviceObject; close: ()
   });
 
   const handleSubmit = async (values: typeof form.values) => {
-    const response = await fetch(`/api/devices/${device.mqtt_id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ name: values.name }),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-    if (!response.ok) {
-      console.error(response.statusText); // eslint-disable-line no-console
-      notifyDeviceNameChangeFailed(device, values.name);
-      return;
-    }
-    notifyDeviceNameChanged(device, values.name);
-    const updatedDevice = await response.json();
-    addDeviceData(updatedDevice);
+    const updatedDevice = await updateDeviceName(device, values.name);
+    addDeviceData([updatedDevice]);
     close();
   };
 
