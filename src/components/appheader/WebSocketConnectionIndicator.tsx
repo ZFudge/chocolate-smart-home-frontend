@@ -21,7 +21,7 @@ const WebSocketConnectionIndicator = () => {
             : 'Disconnected'
       }`}
     >
-      <ActionIcon variant="transparent" size="xl">
+      <ActionIcon variant="transparent" size="xl" style={{ cursor: 'default' }}>
         {online ? (
           <LuArrowDownUp color={color} size={ICON_SIZE} />
         ) : websocket?.current?.readyState === websocket?.current?.CONNECTING ? (

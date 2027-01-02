@@ -22,7 +22,7 @@ const JobRow = ({ job }: { job: Job }) => {
         ))}
       </Table.Td>
       <Table.Td>
-        {Object.entries(job.scheduler_kwargs)
+        {Object.entries(job.trigger_kwargs)
           .map(([key, value]) => `${key}=${value}`)
           .join(', ')}
       </Table.Td>

@@ -20,12 +20,12 @@ const SchedulerFields = ({ form }: { form: UseFormReturnType<JobFormValuesType> 
         data={SCHEDULE_TYPE_OPTIONS}
         comboboxProps={{ withinPortal: false }}
         styles={getTextInputStyles(color)}
-        onChange={(value) => form.setFieldValue('schedulerKwargs', { trigger: value })}
-        value={form.values.schedulerKwargs.trigger}
+        onChange={(value) => form.setFieldValue('triggerKwargs', { trigger: value })}
+        value={form.values.triggerKwargs.trigger}
       />
-      {form.values.schedulerKwargs.trigger === 'cron' && <CronFields form={form} />}
-      {form.values.schedulerKwargs.trigger === 'date' && <DateFields form={form} />}
-      {form.values.schedulerKwargs.trigger === 'interval' && <Time form={form} />}
+      {form.values.triggerKwargs.trigger === 'cron' && <CronFields form={form} />}
+      {form.values.triggerKwargs.trigger === 'date' && <DateFields form={form} />}
+      {form.values.triggerKwargs.trigger === 'interval' && <Time form={form} />}
     </Flex>
   );
 };

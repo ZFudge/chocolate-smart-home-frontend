@@ -7,7 +7,7 @@ import { ACTIVE, EXPIRED, INACTIVE, STATUS } from '../constants';
 
 const getStatus = (job: Job): STATUS => {
   // improve this logic after date is implemented
-  if (job.scheduler_kwargs.trigger === 'date' && job.scheduler_kwargs.run_date < new Date()) {
+  if (job.trigger_kwargs.trigger === 'date' && job.trigger_kwargs.run_date < new Date()) {
     return EXPIRED;
   }
   if (!job.active) {

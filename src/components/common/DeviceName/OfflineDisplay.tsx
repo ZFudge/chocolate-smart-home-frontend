@@ -24,7 +24,7 @@ const OfflineDisplay = ({ device }: { device: DeviceObject }) => {
   const { requestAllDeviceDataLastSent } = useDevicesStore();
   return (
     <>
-      <DateDisplays date={device.last_seen} label="Last Heard From" />
+      <DateDisplays date={device.last_seen} label="Last Seen" />
       {device.last_update_sent && (
         <DateDisplays date={device.last_update_sent} label="Last Update Sent" />
       )}

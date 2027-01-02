@@ -1,10 +1,10 @@
-import { Badge, Container, Table, Text, Tooltip } from '@mantine/core';
+import { Badge, Container, Indicator, Table, Text, Tooltip } from '@mantine/core';
 import classes from '@/App.module.css';
 import { DeviceObject } from '@/interfaces';
 import OfflineDisplay from './OfflineDisplay';
 
 const DeviceName = ({ device }: { device: DeviceObject }) => {
-  const label = (
+  const Label = (
     <Table withRowBorders={false}>
       <Table.Thead>
         <Table.Tr>
@@ -27,18 +27,20 @@ const DeviceName = ({ device }: { device: DeviceObject }) => {
   );
 
   return (
-    <Tooltip label={label} withArrow>
+    <Tooltip label={Label} withArrow>
       <Container style={{ borderRadius: '0.25rem' }} p="xs" className={classes['theme-match']}>
-        <Text
-          ta="left"
-          fw={500}
-          size="sm"
-          data-testid={`${device.mqtt_id}-device-name`}
-          style={{ userSelect: 'none' }}
-          c={device.online === false || device.fetchedFromDb ? 'dimmed' : ''}
-        >
-          {device.name}
-        </Text>
+        <Indicator disabled={device.online} color="red" position="top-start">
+          <Text
+            ta="left"
+            fw={500}
+            size="sm"
+            data-testid={`${device.mqtt_id}-device-name`}
+            style={{ userSelect: 'none' }}
+            c={device.online === false || device.fetchedFromDb ? 'dimmed' : ''}
+          >
+            {device.name}
+          </Text>
+        </Indicator>
       </Container>
     </Tooltip>
   );
